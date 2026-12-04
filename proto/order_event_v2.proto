@@ -1,0 +1,29 @@
+// Schema v2: a BACKWARD-COMPATIBLE evolution of v1.
+// Only new fields with new numbers (7, 8, 9) and a new nested message were added.
+// Old readers keep working but silently ignore the new fields: that is the danger the demo shows.
+syntax = "proto3";
+
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  ORDER_CREATED = 1;
+  ORDER_AUTHORIZED = 2;
+  ORDER_CAPTURED = 3;
+  ORDER_REFUNDED = 4;
+}
+
+message Merchant {
+  string merchant_id = 1;
+  string country     = 2;
+}
+
+message OrderEvent {
+  string    order_id       = 1;
+  string    customer_id    = 2;
+  int64     amount_minor   = 3;
+  string    currency       = 4;
+  EventType event_type     = 5;
+  int64     event_ts_ms    = 6;
+  string    payment_method = 7;  // new in v2
+  double    risk_score     = 8;  // new in v2
+  Merchant  merchant       = 9;  // new in v2 (nested message -> struct column)
+}

@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    protobuf_demo_ingestion:
+      name: protobuf-demo-ingestion
+      description: "Continuous Structured Streaming job: protobuf -> bronze -> silver/quarantine. Pause or delete it when you finish the demo."
+      continuous:
+        pause_status: PAUSED
+      max_concurrent_runs: 1
+      job_clusters:
+        - job_cluster_key: stream_cluster
+          new_cluster:
+            spark_version: ${var.spark_version}
+            node_type_id: ${var.node_type_id}
+            num_workers: 1
+            data_security_mode: SINGLE_USER
+            spark_conf:
+              spark.databricks.delta.schema.autoMerge.enabled: "true"
+      tasks:
+        - task_key: ingest
+          job_cluster_key: stream_cluster
+          notebook_task:
+            notebook_path: ../notebooks/02_ingestion_stream.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              source_type: delta_topic
+              trigger_mode: processingTime
+              trigger_seconds: "5"

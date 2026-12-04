@@ -1,0 +1,30 @@
+// Schema v3 (BREAKING, on purpose): field number 3 is REUSED with a different type and name
+// (int64 amount_minor -> string amount_text). This is the classic "someone deployed the wrong
+// descriptor" / "someone changed a field type" incident. It is not a valid evolution.
+// Messages written with v1/v2 carry field 3 as a varint; this descriptor expects a string.
+syntax = "proto3";
+
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  ORDER_CREATED = 1;
+  ORDER_AUTHORIZED = 2;
+  ORDER_CAPTURED = 3;
+  ORDER_REFUNDED = 4;
+}
+
+message Merchant {
+  string merchant_id = 1;
+  string country     = 2;
+}
+
+message OrderEvent {
+  string    order_id       = 1;
+  string    customer_id    = 2;
+  string    amount_text    = 3;  // BREAKING: was `int64 amount_minor = 3`
+  string    currency       = 4;
+  EventType event_type     = 5;
+  int64     event_ts_ms    = 6;
+  string    payment_method = 7;
+  double    risk_score     = 8;
+  Merchant  merchant       = 9;
+}

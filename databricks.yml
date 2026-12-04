@@ -1,0 +1,47 @@
+# Databricks Asset Bundle: ingestion job + SQL alerts (resources/*.yml).
+#   databricks bundle validate -t dev
+#   databricks bundle deploy -t dev
+# The SQL warehouse for the alerts is looked up by name (variable warehouse_id -> 'migandr-demo').
+# Set alert_email under targets.dev.variables (or pass --var).
+# The job is deployed PAUSED (bundle "development" mode also pauses triggers). Resume it from the Jobs UI
+# after you have run 00_setup. The alerts report an error until 00_setup has created the tables they query.
+bundle:
+  name: protobuf-streaming-demo
+
+include:
+  - resources/*.yml
+
+# Only the notebooks are needed in the workspace: skip docs, scripts and schema files when syncing.
+sync:
+  exclude:
+    - README.md
+    - scripts/**
+    - proto/**
+    - descriptors/**
+
+variables:
+  catalog:
+    default: playground
+  schema:
+    default: protobuf_demo
+  spark_version:
+    default: 15.4.x-scala2.12
+  node_type_id:
+    default: Standard_D4ds_v5
+  warehouse_id:
+    description: SQL warehouse that runs the alert queries (resolved by name)
+    lookup:
+      warehouse: 'migandr-demo'
+  alert_email:
+    description: User who receives the alert notifications
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      # Bundle files are synced here, so the notebooks land in <file_path>/notebooks
+      # = /Workspace/Users/<you>/protobuf-streaming-demo/notebooks (the same folder as before).
+      file_path: /Workspace/Users/${workspace.current_user.userName}/protobuf-streaming-demo
+    variables:
+      alert_email: ${workspace.current_user.userName}
